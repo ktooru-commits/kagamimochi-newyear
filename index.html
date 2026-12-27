@@ -968,13 +968,14 @@
         }, 720));
 
         // 3. 「Happy New Year!」表示＋紙吹雪＋シェアパネル表示
+        // mochiInflate / daidaiLift (1.15s) の完了に合わせて 720 + 1150 = 1870ms で切り替える
         timers.push(setTimeout(() => {
           stage.classList.remove("state-inflate");
           stage.classList.add("state-celebrate");
           launchConfetti();
           playChimeSound();
           isPlaying = false;
-        }, 1450));
+        }, 1870));
       }
 
       trigger.addEventListener("click", () => {

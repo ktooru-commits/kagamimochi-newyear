@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>新年のサプライズが届きました 🎍 Happy New Year!</title>
+  <meta property="og:title" content="新年のサプライズが届きました 🎍" />
+  <meta property="og:description" content="3段の鏡餅をタップしてみてください！" />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg-top: #7e1418;
+      --bg-mid: #4e0a0e;
+      --bg-bottom: #260406;
+      --gold-light: #fff3b0;
+      --gold: #f5c542;
+      --gold-deep: #b88214;
+      --crimson: #c92a2a;
+      --line-green: #06c755;
+      --panel-bg: rgba(38, 6, 9, 0.78);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
+      background: radial-gradient(circle at 50% 35%, var(--bg-top) 0%, var(--bg-mid) 58%, var(--bg-bottom) 100%);
+      color: var(--gold-light);
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 背景の和柄（青海波風・極薄ゴールド） */
+    .bg-pattern {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.1;
+      background-image:
+        radial-gradient(circle at 100% 150%, transparent 24%, rgba(245, 197, 66, 0.55) 25%, rgba(245, 197, 66, 0.55) 28%, transparent 29%, transparent 36%, rgba(245, 197, 66, 0.45) 37%, rgba(245, 197, 66, 0.45) 40%, transparent 41%),
+        radial-gradient(circle at 0 150%, transparent 24%, rgba(245, 197, 66, 0.55) 25%, rgba(245, 197, 66, 0.55) 28%, transparent 29%, transparent 36%, rgba(245, 197, 66, 0.45) 37%, rgba(245, 197, 66, 0.45) 40%, transparent 41%),
+        radial-gradient(circle at 50% 100%, transparent 24%, rgba(245, 197, 66, 0.55) 25%, rgba(245, 197, 66, 0.55) 28%, transparent 29%, transparent 36%, rgba(245, 197, 66, 0.45) 37%, rgba(245, 197, 66, 0.45) 40%, transparent 41%);
+      background-size: 64px 32px;
+    }
+
+    /* 初日の出の光の輪 */
+    .sun-glow {
+      position: fixed;
+      left: 50%;
+      top: 40%;
+      width: min(80vmin, 520px);
+      height: min(80vmin, 520px);
+      transform: translate(-50%, -50%) scale(0.9);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 224, 130, 0.34) 0%, rgba(255, 193, 7, 0.12) 45%, rgba(255, 193, 7, 0) 72%);
+      pointer-events: none;
+      transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 1s ease;
+      opacity: 0.7;
+    }
+
+    .state-celebrate .sun-glow {
+      transform: translate(-50%, -50%) scale(1.25);
+      opacity: 1;
+    }
+
+    /* 金の枠線 */
+    .frame-border {
+      position: fixed;
+      inset: 10px;
+      border: 1px solid rgba(245, 197, 66, 0.3);
+      border-radius: 14px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* 紙吹雪キャンバス */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* 右上の効果音ボタン */
+    .top-bar {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 12;
+      display: flex;
+      gap: 8px;
+    }
+
+    /* メインレイアウト */
+    .stage {
+      position: relative;
+      z-index: 2;
+      min-height: 100dvh;
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 18px 32px;
+      gap: 10px;
+    }
+
+    /* 謹賀新年ラベル */
+    .header-badge {
+      font-size: 0.85rem;
+      letter-spacing: 0.38em;
+      text-indent: 0.38em;
+      color: var(--gold-light);
+      padding: 4px 16px;
+      border-top: 1px solid rgba(245, 197, 66, 0.45);
+      border-bottom: 1px solid rgba(245, 197, 66, 0.45);
+      opacity: 0.9;
+    }
+
+    /* 送り主タイトル（〇〇さんから新年のサプライズが届きました） */
+    .sender-headline {
+      text-align: center;
+      font-size: clamp(1.05rem, 3.6vw, 1.32rem);
+      line-height: 1.55;
+      color: #fff8dc;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+      margin-top: 4px;
+    }
+
+    .sender-name-highlight {
+      display: inline-block;
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 1.18em;
+      padding: 0 4px;
+      border-bottom: 2px solid rgba(245, 197, 66, 0.6);
+    }
+
+    /* 鏡餅SVGコンテナ */
+    .mochi-wrapper {
+      position: relative;
+      width: min(86vw, 390px);
+      aspect-ratio: 420 / 390;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    svg.kagamimochi {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.45));
+    }
+
+    /* タップ誘導吹き出し（初期状態のみ表示） */
+    .tap-callout {
+      position: absolute;
+      top: 12%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, #fff8d6, #f5c542);
+      color: #5a0f12;
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: 0.06em;
+      padding: 8px 18px;
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), 0 0 18px rgba(245, 197, 66, 0.65);
+      white-space: nowrap;
+      pointer-events: none;
+      animation: calloutBounce 1.4s ease-in-out infinite;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      z-index: 4;
+    }
+    .tap-callout::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -7px;
+      transform: translateX(-50%);
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-top: 8px solid #f5c542;
+    }
+
+    .state-charge .tap-callout,
+    .state-inflate .tap-callout,
+    .state-celebrate .tap-callout {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.7);
+      animation: none;
+    }
+
+    @keyframes calloutBounce {
+      0%, 100% { transform: translate(-50%, 0); }
+      50%      { transform: translate(-50%, -8px); }
+    }
+
+    /* SVGパーツのアニメーション基準点 */
+    #tier-1, #tier-2 {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+    }
+    #top-mochi-group {
+      transform-box: fill-box;
+      transform-origin: 50% 88%;
+    }
+    #daidai-group {
+      transform-box: fill-box;
+      transform-origin: 50% 90%;
+    }
+    #happy-text-group {
+      transform-box: fill-box;
+      transform-origin: 50% 50%;
+      opacity: 0;
+      transform: scale(0.35);
+    }
+    #steam-group {
+      opacity: 0;
+    }
+    #mochi-aura {
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    /* 初期状態の穏やかな光沢パルス */
+    .state-idle #top-mochi-group {
+      animation: idlePulse 2.4s ease-in-out infinite;
+    }
+    @keyframes idlePulse {
+      0%, 100% { transform: scale(1, 1); }
+      50%      { transform: scale(1.04, 1.03); }
+    }
+
+    /* フェーズ1：ため（ぷるぷる） */
+    .state-charge #top-mochi-group {
+      animation: mochiCharge 0.72s ease-in-out forwards;
+    }
+    .state-charge #daidai-group {
+      animation: daidaiCharge 0.72s ease-in-out forwards;
+    }
+    .state-charge #steam-group {
+      animation: steamRise 0.85s ease-out forwards;
+    }
+
+    @keyframes mochiCharge {
+      0%   { transform: scale(1, 1) translateY(0); }
+      25%  { transform: scale(1.09, 0.86) translateY(4px); }
+      45%  { transform: scale(1.13, 0.82) translateY(5px) rotate(-1.5deg); }
+      65%  { transform: scale(1.15, 0.80) translateY(6px) rotate(1.5deg); }
+      85%  { transform: scale(1.18, 0.78) translateY(7px) rotate(-1deg); }
+      100% { transform: scale(1.20, 0.76) translateY(7px); }
+    }
+    @keyframes daidaiCharge {
+      0%   { transform: translateY(0) rotate(0deg); }
+      50%  { transform: translateY(9px) rotate(-4deg); }
+      100% { transform: translateY(12px) rotate(3deg); }
+    }
+    @keyframes steamRise {
+      0%   { opacity: 0; transform: translateY(6px); }
+      40%  { opacity: 0.75; }
+      100% { opacity: 0; transform: translateY(-22px); }
+    }
+
+    /* フェーズ2：一番上のもちが大きく膨らむ */
+    .state-inflate #top-mochi-group {
+      animation: mochiInflate 1.15s cubic-bezier(0.22, 1.32, 0.36, 1) forwards;
+    }
+    .state-inflate #daidai-group {
+      animation: daidaiLift 1.15s cubic-bezier(0.22, 1.25, 0.36, 1) forwards;
+    }
+    .state-inflate #tier-2 {
+      animation: lowerSquish 0.8s ease-out forwards;
+    }
+    .state-inflate #tier-1 {
+      animation: lowerSquish 0.85s ease-out forwards;
+    }
+    .state-inflate #mochi-aura,
+    .state-celebrate #mochi-aura {
+      opacity: 1;
+    }
+
+    @keyframes mochiInflate {
+      0%   { transform: scale(1.20, 0.76) translateY(7px); }
+      38%  { transform: scale(2.28, 2.02) translateY(-8px); }
+      62%  { transform: scale(2.08, 1.80) translateY(-4px); }
+      82%  { transform: scale(2.20, 1.92) translateY(-6px); }
+      100% { transform: scale(2.16, 1.88) translateY(-5px); }
+    }
+    @keyframes daidaiLift {
+      0%   { transform: translateY(12px) scale(1); }
+      38%  { transform: translateY(-68px) scale(1.12) rotate(-8deg); }
+      62%  { transform: translateY(-44px) scale(0.96) rotate(5deg); }
+      82%  { transform: translateY(-54px) scale(1.03) rotate(-2deg); }
+      100% { transform: translateY(-50px) scale(1) rotate(0deg); }
+    }
+    @keyframes lowerSquish {
+      0%   { transform: scale(1, 1); }
+      35%  { transform: scale(1.04, 0.94); }
+      70%  { transform: scale(0.99, 1.02); }
+      100% { transform: scale(1, 1); }
+    }
+
+    /* フェーズ3：お祝い状態 */
+    .state-celebrate #top-mochi-group {
+      transform: scale(2.16, 1.88) translateY(-5px);
+      animation: mochiFloat 3.2s ease-in-out infinite;
+    }
+    .state-celebrate #daidai-group {
+      transform: translateY(-50px);
+      animation: daidaiFloat 3.2s ease-in-out infinite;
+    }
+    .state-celebrate #happy-text-group {
+      animation: textPop 0.75s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+    }
+
+    @keyframes mochiFloat {
+      0%, 100% { transform: scale(2.16, 1.88) translateY(-5px); }
+      50%      { transform: scale(2.21, 1.93) translateY(-7px); }
+    }
+    @keyframes daidaiFloat {
+      0%, 100% { transform: translateY(-50px) rotate(0deg); }
+      50%      { transform: translateY(-55px) rotate(3deg); }
+    }
+    @keyframes textPop {
+      0%   { opacity: 0; transform: scale(0.35) translateY(8px); }
+      65%  { opacity: 1; transform: scale(1.08) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* 開封後メッセージ */
+    .celebrate-message {
+      text-align: center;
+      font-size: clamp(0.95rem, 2.8vw, 1.08rem);
+      line-height: 1.6;
+      color: #ffeaa8;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.65s ease 0.2s, transform 0.65s ease 0.2s;
+      min-height: 1.8em;
+    }
+    .state-celebrate .celebrate-message {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* もう一度再生ボタン */
+    .replay-row {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease 0.35s;
+    }
+    .state-celebrate .replay-row {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* 自分の名前入りURL作成＆シェアパネル */
+    .creator-card {
+      width: 100%;
+      margin-top: 8px;
+      padding: 18px 16px;
+      border-radius: 14px;
+      background: var(--panel-bg);
+      border: 1px solid rgba(245, 197, 66, 0.42);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: opacity 0.7s ease 0.45s, transform 0.7s ease 0.45s;
+    }
+    .state-celebrate .creator-card,
+    .creator-card.always-open {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .creator-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--gold);
+      text-align: center;
+      margin-bottom: 10px;
+      letter-spacing: 0.06em;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .name-input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 197, 66, 0.55);
+      background: rgba(255, 252, 240, 0.96);
+      color: #2c1414;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .name-input:focus {
+      box-shadow: 0 0 0 3px rgba(245, 197, 66, 0.35);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(245, 197, 66, 0.65);
+      background: linear-gradient(180deg, #b82128, #7b1015);
+      color: var(--gold-light);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 9px 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn:hover { filter: brightness(1.1); }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-pill {
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.82rem;
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #ffe27a, #e2a81e);
+      color: #46090c;
+      border-color: #fff2b2;
+    }
+
+    .btn-line {
+      background: var(--line-green);
+      border-color: #16e068;
+      color: #ffffff;
+    }
+
+    /* 生成結果エリア */
+    .share-result {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(245, 197, 66, 0.32);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .share-result.visible {
+      display: flex;
+    }
+
+    .url-preview {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(245, 197, 66, 0.28);
+      color: #ffeeb5;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.78rem;
+      word-break: break-all;
+      user-select: all;
+    }
+
+    .share-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+    .share-actions .btn {
+      flex: 1 1 110px;
+      text-align: center;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .embed-notice {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      font-size: 0.74rem;
+      color: #ffd699;
+      background: rgba(184, 130, 20, 0.18);
+      border: 1px solid rgba(245, 197, 66, 0.3);
+      border-radius: 8px;
+      padding: 8px 10px;
+      line-height: 1.5;
+      display: none;
+    }
+    .embed-notice.visible {
+      display: block;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(25, 8, 10, 0.95);
+      color: var(--gold-light);
+      border: 1px solid var(--gold);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 30;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-pattern"></div>
+  <div class="sun-glow"></div>
+  <div class="frame-border"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="top-bar">
+    <button class="btn btn-pill" id="sound-btn" type="button" aria-pressed="true" title="効果音のオン/オフ">🔊 音オン</button>
+  </div>
+
+  <main class="stage state-idle" id="stage">
+    <div class="header-badge">謹賀新年</div>
+    <h1 class="sender-headline" id="sender-headline">新年のサプライズが届きました 🎍</h1>
+
+    <div class="mochi-wrapper" id="mochi-trigger" role="button" tabindex="0" aria-label="鏡餅をタップして開く">
+      <div class="tap-callout" id="tap-callout">👇 鏡餅をタップしてね</div>
+
+      <svg class="kagamimochi" viewBox="0 0 420 390" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="mochiGrad" cx="38%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="68%" stop-color="#fbf6ea" />
+            <stop offset="100%" stop-color="#e3d6be" />
+          </radialGradient>
+          <radialGradient id="topMochiGrad" cx="42%" cy="32%" r="68%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="62%" stop-color="#fffbf0" />
+            <stop offset="100%" stop-color="#eadbc2" />
+          </radialGradient>
+          <radialGradient id="auraGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="rgba(255, 240, 170, 0.85)" />
+            <stop offset="55%" stop-color="rgba(245, 197, 66, 0.25)" />
+            <stop offset="100%" stop-color="rgba(245, 197, 66, 0)" />
+          </radialGradient>
+          <radialGradient id="daidaiGrad" cx="35%" cy="30%" r="68%">
+            <stop offset="0%" stop-color="#ffb830" />
+            <stop offset="65%" stop-color="#f07810" />
+            <stop offset="100%" stop-color="#c44d00" />
+          </radialGradient>
+          <linearGradient id="woodTop" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#f2d6a2" />
+            <stop offset="100%" stop-color="#d4ad6a" />
+          </linearGradient>
+          <linearGradient id="woodBase" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#c89e5a" />
+            <stop offset="50%" stop-color="#e8c88c" />
+            <stop offset="100%" stop-color="#bc904c" />
+          </linearGradient>
+          <linearGradient id="textGold" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#d92b2b" />
+            <stop offset="52%" stop-color="#b5121b" />
+            <stop offset="100%" stop-color="#7c0a12" />
+          </linearGradient>
+        </defs>
+
+        <!-- 三方（台座） -->
+        <g id="sanpo">
+          <path d="M142 322 L278 322 L292 380 L128 380 Z" fill="url(#woodBase)" stroke="#9e7438" stroke-width="2" />
+          <rect x="192" y="339" width="36" height="24" rx="8" fill="#46090c" opacity="0.85" />
+          <path d="M96 300 L324 300 L312 326 L108 326 Z" fill="url(#woodTop)" stroke="#9e7438" stroke-width="2" />
+          <polygon points="106,300 314,300 330,318 90,318" fill="#fffaf2" stroke="#c92a2a" stroke-width="2.5" />
+          <polygon points="118,318 142,318 134,344 146,344 132,370 116,352 126,352" fill="#ffffff" stroke="#e0d6c3" stroke-width="1.2" />
+          <polygon points="302,318 278,318 286,344 274,344 288,370 304,352 294,352" fill="#ffffff" stroke="#e0d6c3" stroke-width="1.2" />
+          <path d="M126 304 C92 298, 72 308, 66 320 C88 318, 108 316, 130 312 Z" fill="#2f7d32" />
+          <path d="M294 304 C328 298, 348 308, 354 320 C332 318, 312 316, 290 312 Z" fill="#2f7d32" />
+        </g>
+
+        <!-- 1段目（下段） -->
+        <g id="tier-1">
+          <ellipse cx="210" cy="302" rx="98" ry="12" fill="rgba(70, 20, 10, 0.2)" />
+          <path d="M114 276 C114 246, 152 238, 210 238 C268 238, 306 246, 306 276 C306 298, 272 306, 210 306 C148 306, 114 298, 114 276 Z"
+                fill="url(#mochiGrad)" stroke="#dfd2ba" stroke-width="1.5" />
+          <ellipse cx="176" cy="256" rx="28" ry="7" fill="#ffffff" opacity="0.65" transform="rotate(-7 176 256)" />
+        </g>
+
+        <!-- 2段目（中段） -->
+        <g id="tier-2">
+          <ellipse cx="210" cy="242" rx="74" ry="9" fill="rgba(120, 95, 65, 0.22)" />
+          <path d="M136 220 C136 196, 166 188, 210 188 C254 188, 284 196, 284 220 C284 238, 256 245, 210 245 C164 245, 136 238, 136 220 Z"
+                fill="url(#mochiGrad)" stroke="#dfd2ba" stroke-width="1.5" />
+          <ellipse cx="182" cy="204" rx="22" ry="5.5" fill="#ffffff" opacity="0.7" transform="rotate(-8 182 204)" />
+        </g>
+
+        <!-- 膨らみオーラ -->
+        <ellipse id="mochi-aura" cx="210" cy="148" rx="135" ry="95" fill="url(#auraGrad)" />
+
+        <!-- 湯気 -->
+        <g id="steam-group" stroke="#fff6d6" stroke-width="2.5" stroke-linecap="round" fill="none">
+          <path d="M168 158 Q162 146 170 134" />
+          <path d="M252 158 Q258 146 250 134" />
+          <path d="M210 136 Q204 124 212 112" />
+        </g>
+
+        <!-- 3段目（一番上：ここが膨らむ） -->
+        <g id="top-mochi-group">
+          <ellipse cx="210" cy="191" rx="52" ry="7" fill="rgba(120, 95, 65, 0.22)" />
+          <path d="M158 173 C158 152, 180 144, 210 144 C240 144, 262 152, 262 173 C262 188, 240 194, 210 194 C180 194, 158 188, 158 173 Z"
+                fill="url(#topMochiGrad)" stroke="#dfd2ba" stroke-width="1.4" />
+          <ellipse cx="188" cy="158" rx="15" ry="4.2" fill="#ffffff" opacity="0.82" transform="rotate(-10 188 158)" />
+        </g>
+
+        <!-- 橙（だいだい） -->
+        <g id="daidai-group">
+          <path d="M214 114 C226 102, 244 104, 248 114 C236 120, 224 120, 214 114 Z" fill="#2e7d32" />
+          <path d="M215 114 C226 112, 236 112, 244 114" stroke="#66bb6a" stroke-width="1.2" fill="none" />
+          <ellipse cx="210" cy="130" rx="19" ry="16" fill="url(#daidaiGrad)" stroke="#b84a00" stroke-width="1.2" />
+          <circle cx="210" cy="115" r="3.2" fill="#33691e" />
+          <ellipse cx="203" cy="123" rx="5" ry="2.8" fill="#ffe082" opacity="0.72" transform="rotate(-20 203 123)" />
+        </g>
+
+        <!-- Happy New Year! -->
+        <g id="happy-text-group">
+          <path d="M138 124 Q210 114 282 124" stroke="#e5a922" stroke-width="1.8" fill="none" opacity="0.85" />
+          <path d="M148 164 Q210 174 272 164" stroke="#e5a922" stroke-width="1.8" fill="none" opacity="0.85" />
+          <text x="210" y="150" text-anchor="middle"
+                font-size="22" font-weight="800" letter-spacing="0.5"
+                font-family="Georgia, 'Times New Roman', serif"
+                stroke="#fffdf5" stroke-width="4.5" stroke-linejoin="round"
+                fill="url(#textGold)">
+            Happy New Year!
+          </text>
+          <text x="210" y="150" text-anchor="middle"
+                font-size="22" font-weight="800" letter-spacing="0.5"
+                font-family="Georgia, 'Times New Roman', serif"
+                fill="url(#textGold)">
+            Happy New Year!
+          </text>
+          <g fill="#f5c542">
+            <path d="M122 134 L125 140 L131 143 L125 146 L122 152 L119 146 L113 143 L119 140 Z" />
+            <path d="M298 130 L300.5 135 L305.5 137.5 L300.5 140 L298 145 L295.5 140 L290.5 137.5 L295.5 135 Z" />
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <p class="celebrate-message" id="celebrate-message">素敵な一年になりますように ✨</p>
+
+    <div class="replay-row">
+      <button class="btn btn-pill" id="replay-btn" type="button">🎍 もう一度膨らませる</button>
+    </div>
+
+    <!-- 自分の名前入りURL作成＆シェアパネル -->
+    <section class="creator-card" id="creator-card" aria-label="自分の名前でカードを作成">
+      <div class="creator-title">✨ あなたの名前でカードを作って送ろう！</div>
+      <form class="input-row" id="creator-form">
+        <input
+          type="text"
+          id="name-input"
+          class="name-input"
+          placeholder="あなたの名前を入力（例：あつし）"
+          maxlength="30"
+          autocomplete="off"
+        />
+        <button type="submit" class="btn btn-gold">作成</button>
+      </form>
+
+      <div class="share-result" id="share-result">
+        <div class="url-preview" id="url-preview"></div>
+        <div class="embed-notice" id="embed-notice">
+          ※Googleサイトの「埋め込みコード」内で表示されているため、シェアURLの基準URLにはHTML内の <code>SHARE_BASE_URL</code> に公開先URLを設定してください。
+        </div>
+        <div class="share-actions">
+          <button type="button" class="btn btn-gold" id="copy-btn">📋 URLをコピー</button>
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-line" id="line-btn">💬 LINEで送る</a>
+          <button type="button" class="btn" id="native-share-btn">📤 シェア</button>
+          <button type="button" class="btn" id="preview-btn">👀 プレビュー</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      // ============================================================
+      // 【設定】Googleサイトの「埋め込みコード」に貼り付ける場合：
+      // ここに公開するWebアプリまたはGoogleサイトのURLを設定すると、
+      // 生成されるシェアURLがそのURL基準になります。
+      // 例: "https://yourname.github.io/kagamimochi/"
+      // 空文字 "" のままにすると、現在のページURLを自動で使用します。
+      // ============================================================
+      const SHARE_BASE_URL = "";
+
+      const stage = document.getElementById("stage");
+      const trigger = document.getElementById("mochi-trigger");
+      const replayBtn = document.getElementById("replay-btn");
+      const soundBtn = document.getElementById("sound-btn");
+      const senderHeadline = document.getElementById("sender-headline");
+      const celebrateMessage = document.getElementById("celebrate-message");
+      const creatorForm = document.getElementById("creator-form");
+      const nameInput = document.getElementById("name-input");
+      const shareResult = document.getElementById("share-result");
+      const urlPreview = document.getElementById("url-preview");
+      const embedNotice = document.getElementById("embed-notice");
+      const copyBtn = document.getElementById("copy-btn");
+      const lineBtn = document.getElementById("line-btn");
+      const nativeShareBtn = document.getElementById("native-share-btn");
+      const previewBtn = document.getElementById("preview-btn");
+      const toast = document.getElementById("toast");
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+
+      // --- 1. URLから名前を取得（?name=〇〇 / #name=〇〇 / 明示プレフィックス付きパス /from/〇〇, /x18a/〇〇 に対応） ---
+      const PATH_NAME_PREFIXES = ["from", "x18a"];
+
+      function extractNameFromUrl() {
+        const params = new URLSearchParams(window.location.search);
+        const queryName = params.get("name");
+        if (queryName && queryName.trim()) {
+          return queryName.trim().slice(0, 30);
+        }
+
+        if (window.location.hash && window.location.hash.startsWith("#name=")) {
+          try {
+            const hashName = decodeURIComponent(window.location.hash.slice(6)).trim();
+            if (hashName) return hashName.slice(0, 30);
+          } catch (_) {}
+        }
+
+        // パス形式（例: /from/あつし、/x18a/あつし）への対応
+        // GitHub Pages等のサブディレクトリ公開時にリポジトリ名・フォルダ名を誤検知しないよう、
+        // 明示的なプレフィックス直後のセグメントのみを送り主名として扱う
+        if (window.location.protocol.startsWith("http")) {
+          const segments = window.location.pathname.split("/").filter(Boolean);
+          if (segments.length >= 2) {
+            const prefix = segments[segments.length - 2].toLowerCase();
+            const last = segments[segments.length - 1];
+            if (
+              PATH_NAME_PREFIXES.includes(prefix) &&
+              !last.includes(".") &&
+              last.toLowerCase() !== "index"
+            ) {
+              try {
+                const decoded = decodeURIComponent(last).trim();
+                if (decoded) return decoded.slice(0, 30);
+              } catch (_) {}
+            }
+          }
+        }
+        return "";
+      }
+
+      let currentSenderName = extractNameFromUrl();
+      const params = new URLSearchParams(window.location.search);
+      const autoPlay = params.get("autoplay") === "1";
+
+      // 送り主名の表示を安全に反映（textContent使用）
+      function renderSenderTexts(name) {
+        senderHeadline.textContent = "";
+        if (name) {
+          const span = document.createElement("span");
+          span.className = "sender-name-highlight";
+          span.textContent = name;
+          senderHeadline.appendChild(span);
+          senderHeadline.appendChild(document.createTextNode(" さんから新年のサプライズが届きました 🎍"));
+          celebrateMessage.textContent = `${name} より ― 素敵な一年になりますように ✨`;
+          document.title = `${name}さんから新年のサプライズが届きました 🎍`;
+        } else {
+          senderHeadline.textContent = "新年のサプライズが届きました 🎍";
+          celebrateMessage.textContent = "素敵な一年になりますように ✨";
+          document.title = "新年のサプライズが届きました 🎍 Happy New Year!";
+        }
+      }
+      renderSenderTexts(currentSenderName);
+
+      // --- 2. 効果音（Web Audio API） ---
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playPuffSound() {
+        if (!soundEnabled || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.35);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.14, now + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.45);
+      }
+
+      function playChimeSound() {
+        if (!soundEnabled || !audioCtx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const now = audioCtx.currentTime + i * 0.08;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.11, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.65);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.7);
+        });
+      }
+
+      soundBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        if (soundEnabled) {
+          ensureAudio();
+          soundBtn.textContent = "🔊 音オン";
+          soundBtn.setAttribute("aria-pressed", "true");
+        } else {
+          soundBtn.textContent = "🔇 音オフ";
+          soundBtn.setAttribute("aria-pressed", "false");
+        }
+      });
+
+      // --- 3. 紙吹雪・金箔パーティクル ---
+      let particles = [];
+      let rafId = null;
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = window.innerWidth * dpr;
+        canvas.height = window.innerHeight * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      function launchConfetti() {
+        const colors = ["#f5c542", "#fff3b0", "#e63946", "#ffffff", "#ffb703", "#ff8fab"];
+        const cx = window.innerWidth / 2;
+        const cy = Math.min(window.innerHeight * 0.36, 260);
+
+        for (let i = 0; i < 80; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 2.5 + Math.random() * 6.8;
+          particles.push({
+            x: cx + (Math.random() - 0.5) * 40,
+            y: cy + (Math.random() - 0.5) * 20,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 3.4,
+            size: 4 + Math.random() * 6,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.22,
+            life: 1,
+            decay: 0.008 + Math.random() * 0.008,
+            shape: Math.random() > 0.35 ? "rect" : "circle"
+          });
+        }
+        if (!rafId) animateParticles();
+      }
+
+      function animateParticles() {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        particles = particles.filter((p) => p.life > 0);
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.12;
+          p.vx *= 0.99;
+          p.rot += p.vrot;
+          p.life -= p.decay;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          if (p.shape === "rect") {
+            ctx.fillRect(-p.size / 2, -p.size * 0.32, p.size, p.size * 0.64);
+          } else {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size * 0.42, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+        if (particles.length > 0) {
+          rafId = requestAnimationFrame(animateParticles);
+        } else {
+          rafId = null;
+        }
+      }
+
+      // --- 4. アニメーション再生 ---
+      let timers = [];
+      let isPlaying = false;
+
+      function clearTimers() {
+        timers.forEach((id) => clearTimeout(id));
+        timers = [];
+      }
+
+      function setIdleState() {
+        clearTimers();
+        isPlaying = false;
+        stage.classList.remove("state-charge", "state-inflate", "state-celebrate");
+        stage.classList.add("state-idle");
+        void stage.offsetWidth;
+      }
+
+      function playAnimation() {
+        if (soundEnabled) ensureAudio();
+        clearTimers();
+        isPlaying = true;
+        stage.classList.remove("state-idle", "state-charge", "state-inflate", "state-celebrate");
+        void stage.offsetWidth;
+
+        // 1. ため（ぷるぷる）
+        stage.classList.add("state-charge");
+
+        // 2. 一番上のもちが膨らむ
+        timers.push(setTimeout(() => {
+          stage.classList.remove("state-charge");
+          stage.classList.add("state-inflate");
+          playPuffSound();
+        }, 720));
+
+        // 3. 「Happy New Year!」表示＋紙吹雪＋シェアパネル表示
+        timers.push(setTimeout(() => {
+          stage.classList.remove("state-inflate");
+          stage.classList.add("state-celebrate");
+          launchConfetti();
+          playChimeSound();
+          isPlaying = false;
+        }, 1450));
+      }
+
+      trigger.addEventListener("click", () => {
+        if (!isPlaying) playAnimation();
+      });
+      trigger.addEventListener("keydown", (e) => {
+        if ((e.key === "Enter" || e.key === " ") && !isPlaying) {
+          e.preventDefault();
+          playAnimation();
+        }
+      });
+      replayBtn.addEventListener("click", () => {
+        playAnimation();
+      });
+
+      if (autoPlay) {
+        timers.push(setTimeout(playAnimation, 500));
+      }
+
+      // --- 5. 自分の名前入りURLの作成＆シェア機能 ---
+      let generatedUrl = "";
+      let generatedName = "";
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toast.classList.remove("show"), 2200);
+      }
+
+      function getShareBaseUrl() {
+        if (SHARE_BASE_URL && SHARE_BASE_URL.trim()) {
+          return { url: SHARE_BASE_URL.trim().split("?")[0].split("#")[0], isSandbox: false };
+        }
+        const host = window.location.hostname || "";
+        const isGoogleEmbedSandbox = host.includes("googleusercontent.com") || window.location.protocol === "about:";
+        let cleanCurrent = window.location.href.split("?")[0].split("#")[0];
+        // パス形式（/from/〇〇 等）で開かれた場合、シェア用ベースURLから末尾2セグメントを取り除く
+        if (window.location.protocol.startsWith("http")) {
+          try {
+            const urlObj = new URL(cleanCurrent);
+            const segments = urlObj.pathname.split("/").filter(Boolean);
+            if (
+              segments.length >= 2 &&
+              PATH_NAME_PREFIXES.includes(segments[segments.length - 2].toLowerCase())
+            ) {
+              const baseSegments = segments.slice(0, -2);
+              urlObj.pathname = baseSegments.length ? `/${baseSegments.join("/")}/` : "/";
+              cleanCurrent = urlObj.toString();
+            }
+          } catch (_) {}
+        }
+        return { url: cleanCurrent, isSandbox: isGoogleEmbedSandbox };
+      }
+
+      function buildShareUrl(name) {
+        const { url: base, isSandbox } = getShareBaseUrl();
+        const encoded = encodeURIComponent(name);
+        return {
+          shareUrl: `${base}?name=${encoded}`,
+          isSandbox
+        };
+      }
+
+      creatorForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const inputVal = nameInput.value.trim();
+        if (!inputVal) {
+          showToast("名前を入力してください");
+          nameInput.focus();
+          return;
+        }
+        generatedName = inputVal.slice(0, 30);
+        const { shareUrl, isSandbox } = buildShareUrl(generatedName);
+        generatedUrl = shareUrl;
+
+        urlPreview.textContent = generatedUrl;
+        embedNotice.classList.toggle("visible", isSandbox);
+        shareResult.classList.add("visible");
+
+        const shareText = `${generatedName}から新年のサプライズが届きました🎍\n鏡餅をタップしてみてください👇\n${generatedUrl}`;
+        lineBtn.href = `https://line.me/R/msg/text/?${encodeURIComponent(shareText)}`;
+
+        showToast("あなた専用のURLを作成しました！");
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        if (!generatedUrl) return;
+        try {
+          await navigator.clipboard.writeText(generatedUrl);
+          showToast("URLをコピーしました！");
+        } catch (_) {
+          // クリップボードAPI非対応環境向けフォールバック
+          const ta = document.createElement("textarea");
+          ta.value = generatedUrl;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand("copy");
+            showToast("URLをコピーしました！");
+          } catch (__) {
+            showToast("URLを選択してコピーしてください");
+          }
+          document.body.removeChild(ta);
+        }
+      });
+
+      if (!navigator.share) {
+        nativeShareBtn.style.display = "none";
+      } else {
+        nativeShareBtn.addEventListener("click", async () => {
+          if (!generatedUrl) return;
+          try {
+            await navigator.share({
+              title: `${generatedName}さんから新年のサプライズが届きました 🎍`,
+              text: `${generatedName}から新年のサプライズが届きました🎍 鏡餅をタップしてみてください！`,
+              url: generatedUrl
+            });
+          } catch (_) {
+            // ユーザーキャンセル時は何もしない
+          }
+        });
+      }
+
+      // 作成した名前でその場でプレビュー再生（タップ待ち画面から確認可能）
+      previewBtn.addEventListener("click", () => {
+        if (!generatedName) return;
+        currentSenderName = generatedName;
+        renderSenderTexts(currentSenderName);
+        setIdleState();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        showToast(`「${generatedName}」さんのカードに切り替えました。鏡餅をタップしてみてね！`);
+      });
+    })();
+  </script>
+</body>
+</html>

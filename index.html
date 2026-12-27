@@ -125,16 +125,17 @@
       gap: 10px;
     }
 
-    /* 謹賀新年ラベル */
+    /* 謹賀新年ラベル（年号・干支自動表示） */
     .header-badge {
       font-size: 0.85rem;
-      letter-spacing: 0.38em;
-      text-indent: 0.38em;
+      letter-spacing: 0.28em;
+      text-indent: 0.28em;
       color: var(--gold-light);
       padding: 4px 16px;
       border-top: 1px solid rgba(245, 197, 66, 0.45);
       border-bottom: 1px solid rgba(245, 197, 66, 0.45);
-      opacity: 0.9;
+      opacity: 0.92;
+      white-space: nowrap;
     }
 
     /* 送り主タイトル（〇〇さんから新年のサプライズが届きました） */
@@ -367,6 +368,102 @@
       transform: translateY(0);
     }
 
+    /* おみくじカード */
+    .omikuji-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      width: min(92vw, 360px);
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(255, 249, 232, 0.96), rgba(248, 234, 194, 0.94));
+      color: #4a0e12;
+      border: 2px solid var(--gold);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35), inset 0 0 0 2px rgba(201, 42, 42, 0.16);
+      text-align: center;
+      opacity: 0;
+      transform: translateY(10px) scale(0.95);
+      pointer-events: none;
+      transition: opacity 0.6s ease 0.35s, transform 0.6s cubic-bezier(0.22, 1.28, 0.36, 1) 0.35s;
+    }
+    .state-celebrate .omikuji-card {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .omikuji-label {
+      font-size: 0.78rem;
+      letter-spacing: 0.2em;
+      text-indent: 0.2em;
+      color: #8a2323;
+      font-weight: 700;
+    }
+    .omikuji-rank {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: #b5121b;
+      letter-spacing: 0.18em;
+      text-indent: 0.18em;
+      line-height: 1.25;
+    }
+    .omikuji-rank.is-daikichi {
+      color: #c92a2a;
+      text-shadow: 0 0 12px rgba(245, 197, 66, 0.75);
+    }
+    .omikuji-tip {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      font-size: 0.82rem;
+      color: #4b2b2b;
+      line-height: 1.45;
+    }
+
+    /* カスタムメッセージ入力＆敬称・定型文 */
+    .creator-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .honorific-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      font-size: 0.8rem;
+      color: #ffeeb5;
+      cursor: pointer;
+      user-select: none;
+      width: fit-content;
+    }
+    .honorific-toggle input {
+      accent-color: var(--gold);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip-btn {
+      appearance: none;
+      border: 1px solid rgba(245, 197, 66, 0.42);
+      background: rgba(255, 243, 176, 0.1);
+      color: var(--gold-light);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      font-size: 0.74rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .chip-btn:hover {
+      background: rgba(245, 197, 66, 0.24);
+      border-color: var(--gold);
+    }
+
     /* もう一度再生ボタン */
     .replay-row {
       opacity: 0;
@@ -590,7 +687,7 @@
   </div>
 
   <main class="stage state-idle" id="stage">
-    <div class="header-badge">謹賀新年</div>
+    <div class="header-badge" id="header-badge">謹賀新年</div>
     <h1 class="sender-headline" id="sender-headline">新年のサプライズが届きました 🎍</h1>
 
     <div class="mochi-wrapper" id="mochi-trigger" role="button" tabindex="0" aria-label="鏡餅をタップして開く">
@@ -716,6 +813,12 @@
 
     <p class="celebrate-message" id="celebrate-message">素敵な一年になりますように ✨</p>
 
+    <div class="omikuji-card" id="omikuji-card" aria-live="polite">
+      <div class="omikuji-label">🎍 今年の運勢 🎍</div>
+      <div class="omikuji-rank" id="omikuji-rank">大吉</div>
+      <div class="omikuji-tip" id="omikuji-tip">笑顔が福を呼ぶ一年になりそうです</div>
+    </div>
+
     <div class="replay-row">
       <button class="btn btn-pill" id="replay-btn" type="button">🎍 もう一度膨らませる</button>
     </div>
@@ -727,16 +830,37 @@
     <!-- 自分の名前入りURL作成＆シェアパネル -->
     <section class="creator-card" id="creator-card" aria-label="自分の名前でカードを作成">
       <div class="creator-title">✨ あなたの名前でカードを作って送ろう！</div>
-      <form class="input-row" id="creator-form">
-        <input
-          type="text"
-          id="name-input"
-          class="name-input"
-          placeholder="あなたの名前を入力(例：かわはらとおる)"
-          maxlength="30"
-          autocomplete="off"
-        />
-        <button type="submit" class="btn btn-gold">作成</button>
+      <form class="creator-form" id="creator-form">
+        <div class="input-row">
+          <input
+            type="text"
+            id="name-input"
+            class="name-input"
+            placeholder="あなたの名前を入力(例：かわはらとおる)"
+            maxlength="30"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-gold">作成</button>
+        </div>
+        <div class="creator-options">
+          <label class="honorific-toggle">
+            <input type="checkbox" id="honorific-checkbox" checked />
+            名前に「さん」を付ける
+          </label>
+          <input
+            type="text"
+            id="msg-input"
+            class="name-input"
+            placeholder="一言メッセージ（任意・例：今年もよろしく！）"
+            maxlength="60"
+            autocomplete="off"
+          />
+          <div class="preset-chips" aria-label="定型文から選ぶ">
+            <button type="button" class="chip-btn" data-msg="今年もよろしくお願いします！">今年もよろしく</button>
+            <button type="button" class="chip-btn" data-msg="健康で良い一年になりますように！">健康で良い一年を</button>
+            <button type="button" class="chip-btn" data-msg="幸多き一年になりますように✨">幸多き一年に</button>
+          </div>
+        </div>
       </form>
 
       <div class="share-result" id="share-result">
@@ -768,16 +892,22 @@
       const SHARE_BASE_URL = "";
 
       const stage = document.getElementById("stage");
+      const headerBadge = document.getElementById("header-badge");
       const trigger = document.getElementById("mochi-trigger");
       const replayBtn = document.getElementById("replay-btn");
       const soundBtn = document.getElementById("sound-btn");
       const senderHeadline = document.getElementById("sender-headline");
       const celebrateMessage = document.getElementById("celebrate-message");
+      const omikujiRank = document.getElementById("omikuji-rank");
+      const omikujiTip = document.getElementById("omikuji-tip");
       const creatorCard = document.getElementById("creator-card");
       const createLinkRow = document.getElementById("create-link-row");
       const openCreatorLink = document.getElementById("open-creator-link");
       const creatorForm = document.getElementById("creator-form");
       const nameInput = document.getElementById("name-input");
+      const honorificCheckbox = document.getElementById("honorific-checkbox");
+      const msgInput = document.getElementById("msg-input");
+      const presetChipBtns = document.querySelectorAll(".chip-btn");
       const shareResult = document.getElementById("share-result");
       const urlPreview = document.getElementById("url-preview");
       const embedNotice = document.getElementById("embed-notice");
@@ -789,7 +919,17 @@
       const canvas = document.getElementById("confetti-canvas");
       const ctx = canvas.getContext("2d");
 
-      // --- 1. URLから名前を取得（?name=〇〇 / #name=〇〇 / 明示プレフィックス付きパス /from/〇〇, /x18a/〇〇 に対応） ---
+      // --- 0. 対象年の年号・干支を自動表示（11〜12月は翌年、1〜10月は当年） ---
+      const ZODIAC_LIST = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
+      function getTargetNewYearInfo(date = new Date()) {
+        const year = date.getMonth() >= 10 ? date.getFullYear() + 1 : date.getFullYear();
+        const zodiac = ZODIAC_LIST[((year - 4) % 12 + 12) % 12];
+        return { year, zodiac };
+      }
+      const newYearInfo = getTargetNewYearInfo();
+      headerBadge.textContent = `謹賀新年 · ${newYearInfo.year} ${newYearInfo.zodiac}年`;
+
+      // --- 1. URLから名前・メッセージ・敬称設定を取得（?name=〇〇 / #name=〇〇 / /from/〇〇, /x18a/〇〇） ---
       const PATH_NAME_PREFIXES = ["from", "x18a"];
 
       function extractNameFromUrl() {
@@ -829,8 +969,10 @@
         return "";
       }
 
-      let currentSenderName = extractNameFromUrl();
       const params = new URLSearchParams(window.location.search);
+      let currentSenderName = extractNameFromUrl();
+      let currentCustomMsg = (params.get("msg") || "").trim().slice(0, 60);
+      let currentUseHonorific = params.get("san") !== "0";
       const autoPlay = params.get("autoplay") === "1";
       const createMode = params.get("create") === "1";
 
@@ -847,24 +989,37 @@
         setTimeout(() => nameInput.focus(), 350);
       });
 
-      // 送り主名の表示を安全に反映（textContent使用）
-      function renderSenderTexts(name) {
+      presetChipBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          msgInput.value = btn.getAttribute("data-msg") || "";
+          msgInput.focus();
+        });
+      });
+
+      function formatDisplayName(name, useHonorific) {
+        return useHonorific ? `${name}さん` : name;
+      }
+
+      // 送り主名・メッセージの表示を安全に反映（textContent使用）
+      function renderSenderTexts(name, customMsg, useHonorific) {
         senderHeadline.textContent = "";
+        const displayMsg = customMsg || "素敵な一年になりますように ✨";
         if (name) {
           const span = document.createElement("span");
           span.className = "sender-name-highlight";
           span.textContent = name;
           senderHeadline.appendChild(span);
-          senderHeadline.appendChild(document.createTextNode(" さんから新年のサプライズが届きました 🎍"));
-          celebrateMessage.textContent = `${name} より ― 素敵な一年になりますように ✨`;
-          document.title = `${name}さんから新年のサプライズが届きました 🎍`;
+          const suffix = useHonorific ? " さんから新年のサプライズが届きました 🎍" : " から新年のサプライズが届きました 🎍";
+          senderHeadline.appendChild(document.createTextNode(suffix));
+          celebrateMessage.textContent = `${name} より ― ${displayMsg}`;
+          document.title = `${formatDisplayName(name, useHonorific)}から新年のサプライズが届きました 🎍`;
         } else {
           senderHeadline.textContent = "新年のサプライズが届きました 🎍";
-          celebrateMessage.textContent = "素敵な一年になりますように ✨";
-          document.title = "新年のサプライズが届きました 🎍 Happy New Year!";
+          celebrateMessage.textContent = displayMsg;
+          document.title = `${newYearInfo.year}年 新年のサプライズが届きました 🎍 Happy New Year!`;
         }
       }
-      renderSenderTexts(currentSenderName);
+      renderSenderTexts(currentSenderName, currentCustomMsg, currentUseHonorific);
 
       // --- 2. 効果音（Web Audio API） ---
       let soundEnabled = true;
@@ -880,40 +1035,97 @@
         }
       }
 
+      // 鼓（つづみ）風のポンッという音
       function playPuffSound() {
         if (!soundEnabled || !audioCtx) return;
         const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(180, now);
-        osc.frequency.exponentialRampToValueAtTime(520, now + 0.35);
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(420, now + 0.09);
+        osc.frequency.exponentialRampToValueAtTime(210, now + 0.34);
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.14, now + 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        gain.gain.exponentialRampToValueAtTime(0.2, now + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start(now);
-        osc.stop(now + 0.45);
+        osc.stop(now + 0.42);
       }
 
+      // 拍子木風のアクセント音
+      function playHyoshigiSound(startTime) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(1950, startTime);
+        osc.frequency.exponentialRampToValueAtTime(1180, startTime + 0.035);
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.11, startTime + 0.005);
+        gain.gain.exponentialRampToValueAtTime(0.0008, startTime + 0.08);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(startTime);
+        osc.stop(startTime + 0.09);
+      }
+
+      // 琴（こと）風・ヨナ抜き音階（レ・ミ・ファ#・ラ・シ・レ）のアルペジオ
       function playChimeSound() {
         if (!soundEnabled || !audioCtx) return;
-        const notes = [523.25, 659.25, 783.99, 1046.5];
+        const baseNow = audioCtx.currentTime;
+        playHyoshigiSound(baseNow);
+        const notes = [293.66, 329.63, 369.99, 440.0, 493.88, 587.33];
         notes.forEach((freq, i) => {
-          const now = audioCtx.currentTime + i * 0.08;
+          const t = baseNow + 0.06 + i * 0.075;
           const osc = audioCtx.createOscillator();
+          const harmonic = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.type = "triangle";
-          osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.exponentialRampToValueAtTime(0.11, now + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.65);
+          osc.frequency.setValueAtTime(freq, t);
+          harmonic.type = "sine";
+          harmonic.frequency.setValueAtTime(freq * 2, t);
+          const hGain = audioCtx.createGain();
+          hGain.gain.setValueAtTime(0.28, t);
+
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.exponentialRampToValueAtTime(0.1, t + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.85);
+
           osc.connect(gain);
+          harmonic.connect(hGain);
+          hGain.connect(gain);
           gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.7);
+          osc.start(t);
+          harmonic.start(t);
+          osc.stop(t + 0.9);
+          harmonic.stop(t + 0.9);
         });
+      }
+
+      // --- 2.5 おみくじ抽選 ---
+      const OMIKUJI_RESULTS = [
+        { rank: "大吉", weight: 30, tip: "新しい挑戦が大実り。思いっきり進んで吉！" },
+        { rank: "中吉", weight: 25, tip: "笑顔が福を呼ぶ一年。人との縁を大切に。" },
+        { rank: "吉",   weight: 20, tip: "コツコツ続けたことが嬉しい結果につながります。" },
+        { rank: "小吉", weight: 15, tip: "小さな幸せを味わうと運気がぐんぐん上昇。" },
+        { rank: "末吉", weight: 10, tip: "春以降に運気上昇。焦らずマイペースでOK！" }
+      ];
+
+      function drawOmikuji() {
+        const total = OMIKUJI_RESULTS.reduce((sum, item) => sum + item.weight, 0);
+        let r = Math.random() * total;
+        for (const item of OMIKUJI_RESULTS) {
+          r -= item.weight;
+          if (r <= 0) return item;
+        }
+        return OMIKUJI_RESULTS[0];
+      }
+
+      function renderOmikuji(result) {
+        omikujiRank.textContent = result.rank;
+        omikujiRank.classList.toggle("is-daikichi", result.rank === "大吉");
+        omikujiTip.textContent = result.tip;
       }
 
       soundBtn.addEventListener("click", () => {
@@ -1031,9 +1243,10 @@
           playPuffSound();
         }, 720));
 
-        // 3. 「Happy New Year!」表示＋紙吹雪＋シェアパネル表示
+        // 3. 「Happy New Year!」表示＋おみくじ＋紙吹雪＋シェアパネル表示
         // mochiInflate / daidaiLift (1.15s) の完了に合わせて 720 + 1150 = 1870ms で切り替える
         timers.push(setTimeout(() => {
+          renderOmikuji(drawOmikuji());
           stage.classList.remove("state-inflate");
           stage.classList.add("state-celebrate");
           launchConfetti();
@@ -1062,6 +1275,8 @@
       // --- 5. 自分の名前入りURLの作成＆シェア機能 ---
       let generatedUrl = "";
       let generatedName = "";
+      let generatedMsg = "";
+      let generatedUseHonorific = true;
 
       function showToast(msg) {
         toast.textContent = msg;
@@ -1095,11 +1310,14 @@
         return { url: cleanCurrent, isSandbox: isGoogleEmbedSandbox };
       }
 
-      function buildShareUrl(name) {
+      function buildShareUrl(name, customMsg, useHonorific) {
         const { url: base, isSandbox } = getShareBaseUrl();
-        const encoded = encodeURIComponent(name);
+        const q = new URLSearchParams();
+        q.set("name", name);
+        if (customMsg) q.set("msg", customMsg);
+        if (!useHonorific) q.set("san", "0");
         return {
-          shareUrl: `${base}?name=${encoded}`,
+          shareUrl: `${base}?${q.toString()}`,
           isSandbox
         };
       }
@@ -1113,14 +1331,18 @@
           return;
         }
         generatedName = inputVal.slice(0, 30);
-        const { shareUrl, isSandbox } = buildShareUrl(generatedName);
+        generatedMsg = msgInput.value.trim().slice(0, 60);
+        generatedUseHonorific = honorificCheckbox.checked;
+        const { shareUrl, isSandbox } = buildShareUrl(generatedName, generatedMsg, generatedUseHonorific);
         generatedUrl = shareUrl;
 
         urlPreview.textContent = generatedUrl;
         embedNotice.classList.toggle("visible", isSandbox);
         shareResult.classList.add("visible");
 
-        const shareText = `${generatedName}から新年のサプライズが届きました🎍\n鏡餅をタップしてみてください👇\n${generatedUrl}`;
+        const displaySender = formatDisplayName(generatedName, generatedUseHonorific);
+        const msgLine = generatedMsg ? `\n「${generatedMsg}」` : "";
+        const shareText = `${displaySender}から新年のサプライズが届きました🎍${msgLine}\n鏡餅をタップしてみてください👇\n${generatedUrl}`;
         lineBtn.href = `https://line.me/R/msg/text/?${encodeURIComponent(shareText)}`;
 
         showToast("あなた専用のURLを作成しました！");
@@ -1154,10 +1376,12 @@
       } else {
         nativeShareBtn.addEventListener("click", async () => {
           if (!generatedUrl) return;
+          const displaySender = formatDisplayName(generatedName, generatedUseHonorific);
+          const msgPart = generatedMsg ? ` 「${generatedMsg}」` : "";
           try {
             await navigator.share({
-              title: `${generatedName}さんから新年のサプライズが届きました 🎍`,
-              text: `${generatedName}から新年のサプライズが届きました🎍 鏡餅をタップしてみてください！`,
+              title: `${displaySender}から新年のサプライズが届きました 🎍`,
+              text: `${displaySender}から新年のサプライズが届きました🎍${msgPart} 鏡餅をタップしてみてください！`,
               url: generatedUrl
             });
           } catch (_) {
@@ -1166,14 +1390,17 @@
         });
       }
 
-      // 作成した名前でその場でプレビュー再生（タップ待ち画面から確認可能）
+      // 作成した名前・メッセージでその場でプレビュー再生（タップ待ち画面から確認可能）
       previewBtn.addEventListener("click", () => {
         if (!generatedName) return;
         currentSenderName = generatedName;
-        renderSenderTexts(currentSenderName);
+        currentCustomMsg = generatedMsg;
+        currentUseHonorific = generatedUseHonorific;
+        renderSenderTexts(currentSenderName, currentCustomMsg, currentUseHonorific);
         setIdleState();
         window.scrollTo({ top: 0, behavior: "smooth" });
-        showToast(`「${generatedName}」さんのカードに切り替えました。鏡餅をタップしてみてね！`);
+        const displaySender = formatDisplayName(generatedName, generatedUseHonorific);
+        showToast(`「${displaySender}」のカードに切り替えました。鏡餅をタップしてみてね！`);
       });
     })();
   </script>

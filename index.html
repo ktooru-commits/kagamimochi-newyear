@@ -368,6 +368,36 @@
       pointer-events: auto;
     }
 
+    /* 自分のカードを作るリンク（送り主名なし／?create=1時のみ表示） */
+    .create-link-row {
+      display: none;
+      margin-top: 2px;
+      text-align: center;
+    }
+    .create-link-row.visible {
+      display: block;
+    }
+    .state-celebrate .create-link-row {
+      display: none;
+    }
+    .create-link {
+      display: inline-block;
+      color: var(--gold-light);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      font-size: 0.88rem;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      padding: 6px 14px;
+      border-bottom: 1px solid rgba(245, 197, 66, 0.55);
+      opacity: 0.9;
+      transition: opacity 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .create-link:hover {
+      opacity: 1;
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
     /* 自分の名前入りURL作成＆シェアパネル */
     .creator-card {
       width: 100%;
@@ -382,6 +412,9 @@
       transform: translateY(16px);
       pointer-events: none;
       transition: opacity 0.7s ease 0.45s, transform 0.7s ease 0.45s;
+    }
+    .creator-card.always-open {
+      transition: opacity 0.35s ease 0s, transform 0.35s ease 0s;
     }
     .state-celebrate .creator-card,
     .creator-card.always-open {
@@ -677,6 +710,10 @@
       <button class="btn btn-pill" id="replay-btn" type="button">🎍 もう一度膨らませる</button>
     </div>
 
+    <div class="create-link-row" id="create-link-row">
+      <a href="#creator-card" class="create-link" id="open-creator-link">自分のカードを作る</a>
+    </div>
+
     <!-- 自分の名前入りURL作成＆シェアパネル -->
     <section class="creator-card" id="creator-card" aria-label="自分の名前でカードを作成">
       <div class="creator-title">✨ あなたの名前でカードを作って送ろう！</div>
@@ -726,6 +763,9 @@
       const soundBtn = document.getElementById("sound-btn");
       const senderHeadline = document.getElementById("sender-headline");
       const celebrateMessage = document.getElementById("celebrate-message");
+      const creatorCard = document.getElementById("creator-card");
+      const createLinkRow = document.getElementById("create-link-row");
+      const openCreatorLink = document.getElementById("open-creator-link");
       const creatorForm = document.getElementById("creator-form");
       const nameInput = document.getElementById("name-input");
       const shareResult = document.getElementById("share-result");
@@ -782,6 +822,20 @@
       let currentSenderName = extractNameFromUrl();
       const params = new URLSearchParams(window.location.search);
       const autoPlay = params.get("autoplay") === "1";
+      const createMode = params.get("create") === "1";
+
+      // 送り主名なし、または ?create=1 指定時は「自分のカードを作る」リンクを表示
+      if (!currentSenderName || createMode) {
+        createLinkRow.classList.add("visible");
+      }
+
+      openCreatorLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        creatorCard.classList.add("always-open");
+        createLinkRow.classList.remove("visible");
+        creatorCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => nameInput.focus(), 350);
+      });
 
       // 送り主名の表示を安全に反映（textContent使用）
       function renderSenderTexts(name) {
